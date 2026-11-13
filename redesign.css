@@ -468,3 +468,10 @@ footer.footer.section-shell{max-width:none!important;width:100%!important;margin
 .start-extra>.start-card,.start-card:nth-child(2){position:static!important;top:auto!important}
 /* sweep3: mobile tap targets */
 @media(max-width:760px){.header-ms{min-height:44px;padding:0 6px}.hx-links a{display:inline-flex;align-items:center;min-height:44px}.hx-also a{display:inline-block;padding:12px 0;margin:-12px 0}}
+/* Mac・Windows 切り替え（2026-11-13） */
+[data-os-only][hidden],.start-os[hidden]{display:none!important}
+.start-os{margin-top:14px}
+.start-os .start-choices,.ms-os{display:grid!important;grid-template-columns:1fr 1fr;gap:8px!important;max-width:360px}
+.start-os .start-choice,.ms-os .start-choice{width:100%;min-height:48px}
+.ms-os{margin:6px 0 8px}
+.howto-os-note{margin:12px 0 4px}
