@@ -1,0 +1,6 @@
+# インスタAI：作業フォルダ（~/insta-ai）の外に書き込まない・ネットに送らない設定
+sandbox_mode = "workspace-write"
+approval_policy = "on-request"
+
+[sandbox_workspace_write]
+network_access = false

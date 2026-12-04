@@ -1,0 +1,19 @@
+/* 2026-12 見直し：はじめるを近く、狭い幅でもナビを残す、用語は手順の脇に1行 */
+.start-term{font-size:13px;line-height:1.7;color:var(--muted,#666);margin:4px 0 10px}
+.start-format{display:block;margin-top:12px}
+.start-format select{display:block;margin-top:6px}
+#start-later>summary{cursor:pointer}
+.wb-fold{margin-top:28px;border-top:1px solid #eee;padding-top:12px}
+.wb-fold>summary{cursor:pointer;font-weight:700;padding:12px 0;min-height:44px}
+.wb-fold .wb-title{font-size:18px;margin:8px 0}
+.hx-mstrip{grid-template-columns:1fr!important}
+@media(max-width:900px){
+  .header{flex-wrap:wrap;height:auto!important;padding-top:8px;padding-bottom:0;row-gap:0}
+  .header nav{display:flex!important;order:3;width:100%;overflow-x:auto;gap:18px;font-size:13px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .header nav::-webkit-scrollbar{display:none}
+  .header nav a{white-space:nowrap;flex:none}
+}
+@media(max-width:760px){
+  .hx-visual,.hx-stats,.hx-band{display:none!important}
+  .hx-inner{padding-bottom:16px}
+}

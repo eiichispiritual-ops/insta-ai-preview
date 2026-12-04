@@ -1,0 +1,30 @@
+{
+  "permissions": {
+    "blockReadsOutsideWorkingDirectories": true,
+    "disableBypassPermissionsMode": "disable",
+    "deny": [
+      "Read(~/Documents/**)", "Edit(~/Documents/**)",
+      "Read(~/Desktop/**)", "Edit(~/Desktop/**)",
+      "Read(~/Downloads/**)", "Edit(~/Downloads/**)",
+      "Read(~/Pictures/**)", "Edit(~/Pictures/**)",
+      "Read(~/Movies/**)", "Edit(~/Movies/**)",
+      "Read(~/Videos/**)", "Edit(~/Videos/**)",
+      "Read(~/Library/**)", "Edit(~/Library/**)",
+      "Read(~/AppData/**)", "Edit(~/AppData/**)",
+      "Read(~/Dropbox/**)", "Edit(~/Dropbox/**)",
+      "Read(~/OneDrive*/**)", "Edit(~/OneDrive*/**)",
+      "Read(~/.ssh/**)", "Edit(~/.ssh/**)",
+      "Read(~/.aws/**)", "Edit(~/.aws/**)",
+      "Read(~/.config/**)", "Edit(~/.config/**)",
+      "Read(~/*Instagram*/**)", "Edit(~/*Instagram*/**)",
+      "Read(~/*instagram*/**)", "Edit(~/*instagram*/**)",
+      "Read(~/*インスタ*/**)", "Edit(~/*インスタ*/**)",
+      "Read(//Volumes/**)", "Edit(//Volumes/**)",
+      "Bash(scp *)", "Bash(sftp *)", "Bash(ftp *)", "Bash(rsync *)",
+      "Bash(ssh *)", "Bash(nc *)", "Bash(ncat *)", "Bash(telnet *)",
+      "Bash(curl * -F *)", "Bash(curl * --form*)", "Bash(curl * -T *)",
+      "Bash(curl * --upload-file*)", "Bash(curl * -d *)", "Bash(curl * --data*)",
+      "Bash(wget * --post*)"
+    ]
+  }
+}

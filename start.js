@@ -1,5 +1,5 @@
 'use strict';
-/* 「はじめる」：AI・作りたいものを選ぶと、手順書の入れ方と最初に打つ言葉が切り替わる。全部コピーボタンで使える。 */
+/* 「はじめる」：手順1でAIと作るものを選ぶと、手順書の入れ方と最初に打つ言葉が切り替わる。動画編集はパソコン（Claude Code・Codex）を選んだときだけ出す。 */
 (function(){
   var root=document.getElementById('start'); if(!root)return;
   var $=function(id){return document.getElementById(id);};
@@ -12,7 +12,7 @@
   var KEY='instaAiStart.v1';
   var FIELDS=['start-genre','start-reader','start-trouble','start-name','start-today','start-format','start-folder','start-tip','start-experience','start-face','start-voice','start-hands'];
   function save(){try{var o={ai:state.ai,make:state.make,os:state.os,f:{}};FIELDS.forEach(function(id){o.f[id]=$(id).value;});localStorage.setItem(KEY,JSON.stringify(o));}catch(e){}}
-  function restore(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;if(AI[o.ai])state.ai=o.ai;if(MAKE_NAME[o.make])state.make=o.make;if(o.os==='mac'||o.os==='win')state.os=o.os;FIELDS.forEach(function(id){if(o.f&&typeof o.f[id]==='string'){var n=$(id);if(n.tagName==='SELECT'){var ok=Array.prototype.some.call(n.options,function(x){return x.value===o.f[id];});if(ok)n.value=o.f[id];}else n.value=o.f[id];}});}catch(e){}}
+  function restore(){try{var o=JSON.parse(localStorage.getItem(KEY)||'null');if(!o)return;if(AI[o.ai])state.ai=o.ai;if(MAKE_NAME[o.make])state.make=o.make;if(o.os==='mac'||o.os==='win')state.os=o.os;if(state.ai==='app'&&state.make==='edit')state.make='reel';FIELDS.forEach(function(id){if(o.f&&typeof o.f[id]==='string'){var n=$(id);if(n.tagName==='SELECT'){var ok=Array.prototype.some.call(n.options,function(x){return x.value===o.f[id];});if(ok)n.value=o.f[id];}else n.value=o.f[id];}});}catch(e){}}
   var FMT={voiceover:'アフレコ',vlog:'VLOG',talk:'トーク',ranking:'ランキング',comparison:'比較',abstract:'抽象マーケ'};
   var AI={
     cc:{name:'Claude Code',cmd:'claude',skills:'.claude/skills',inst:'curl -fsSL https://claude.ai/install.sh | bash',pathNote:'入れたあとに「~/.local/bin is not in your PATH」と出たら、下の1行を貼って Enter。ターミナルを閉じて開き直せば反映されます。この表示が出なければ、ここは飛ばしてかまいません。下の1行は案内に書かれているものと同じで、ユーザー名を書き換える必要はありません。',pathCmd:'echo \'export PATH="$HOME/.local/bin:$PATH"\' >> ~/.zshrc && source ~/.zshrc',instNote:'Claude Code を入れます。入っていれば飛ばしてください。',loginNote:'claude と打ち、案内どおりにログインします。「Do you trust the files in this folder?」と聞かれたら Enter。ログインが済んだら、左下の control キーと C を2回押して元の画面に戻ってください（command キーではありません）。戻らずに次の行を貼ると、AIへの質問として送られてしまいます。',desc:'Mac のターミナルで進めます。A・B・C の3つを上から順に。各行の「貼る場所」を確認し、コピーして command＋V で貼り、Enter で進めます。Cで{AI}を起動したあとは、{AI}の入力欄へ送ります。Windows の方は、手順1の「使うパソコン」で「Windows」を選ぶとコマンドが切り替わります。',after:'確認できたら、下の言葉を打って、Claude Codeを起動します。.claude は隠しフォルダなので Finder には出ませんが、ちゃんと入っています。'},
@@ -73,7 +73,7 @@
     }
   }
   var OUT={
-    reel:'形式を相談にした場合は、先に案が2つ出ます。下の「形式の案が2つ出たら」を返してください。\n出てくるもの：\n・日付とタイトル\n・台本の本文\n・撮影メモ（話す一文・映すもの・撮れるか要確認か）',
+    reel:'形式を相談にした場合は、先に案が2つ出ます。下の「形式の案が2つ出たら」を返してください。\n出てくるもの：\n・日付とタイトル\n・台本の本文\n・撮影メモ（話す1文・映すもの・撮れるか要確認か）',
     profile:'出てくるもの：表示名と紹介文の案と、選んだ理由。（ ）や「要確認」の括弧は、プロフィール欄へ貼る前に書き換えるか消します。',
     feed:'出てくるもの：ページごとの見出し・本文・配置。',
     story:'出てくるもの：1枚ごとの本文・使う素材・その画面の役割。材料が1つの日は1枚で終わります。枚数を増やすには、出来事をもう1つか、見る人の困りごとを入れてください。「今日あったこと」を空欄にすると、本文の（ ）は自分で書き換える場所になります。',
@@ -82,12 +82,9 @@
   var MAKE_NAME={reel:'リールの台本',profile:'プロフィール',feed:'フィード投稿',story:'ストーリー',edit:'動画編集'};
   function appKey(){var f=$('start-format').value;if(state.make==='reel')return f?'reel-'+f:'reel-any';if(state.make==='edit')return f?'edit-'+f:'edit-any';return state.make;}
   function appName(){var f=$('start-format').value;return MAKE_NAME[state.make]+((state.make==='reel'||state.make==='edit')&&f?'・'+FMT[f]:'');}
-  var formatHome=$('start-format-wrap').parentNode;
   function renderS2(){
     var a=AI[state.ai], host=$('start-s2-actions'); host.replaceChildren(); $('start-s2-status').textContent='';
     $('start-s2-desc').textContent=(state.ai!=='app'&&state.os==='win'?DESC_WIN:a.desc).replace(/{AI}/g,a.name);
-    $('start-s2-make').hidden=state.ai!=='app';
-    var fmt=$('start-format-wrap');if(state.ai==='app'){$('start-s2-make').appendChild(fmt);}else{formatHome.appendChild(fmt);}
     if(state.ai==='app'){
       var key=appKey(),nm=appName();
       var mk=function(k,pre,inner,cls){
@@ -113,9 +110,9 @@
       host.appendChild(help);
       var full=el('details','start-more');full.id='start-full-preview';full.appendChild(el('summary',null,'送る手順書の全文を確認する'));var fullnote=el('p','start-note','ここで送るのは手順書の文章だけです。');var fulltext=el('textarea','start-manual');fulltext.readOnly=true;fulltext.rows=8;fulltext.setAttribute('aria-label','送る手順書の全文');full.appendChild(fullnote);full.appendChild(fulltext);full.addEventListener('toggle',function(){if(!full.open)return;var k=key.indexOf('reel-')===0?key+'-lite':key;window.instaAiSkillText(k).then(function(t){fulltext.value=t;}).catch(function(){fullnote.textContent='読み込めませんでした。閉じて開くと再試行できます。';});});host.appendChild(full);
       var more=el('details','start-more');more.appendChild(el('summary',null,'慣れてきたら：詳しい手順書を使う'));
-      more.appendChild(el('p','start-note','まず1本作ってからで大丈夫です。詳しい版は参照資料を追加します。全部入りは、複数の用途をまとめて使う方向けです。'));
+      more.appendChild(el('p','start-note','まず1本作ってからで大丈夫です。詳しい版は参照資料を足した版です。全部入りは長いので貼らずに、ファイルのままチャットへ添付してください。'));
       if(key.indexOf('reel-')===0)more.appendChild(mk(key,'くわしい版をコピー',nm+'用','start-btn'));
-      more.appendChild(mk('all','手順書を全部コピー','全部入り','start-btn'));host.appendChild(more);
+      var att=el('a','start-btn','全部入りをファイルで保存（添付用）');att.href='downloads/'+encodeURIComponent('全部入り_アプリ用.md');att.setAttribute('download','全部入り_アプリ用.md');more.appendChild(att);host.appendChild(more);
     }else{
       var note=function(t){host.appendChild(el('p','start-note',t));};
       var ok=function(t){host.appendChild(el('p','start-note start-ok','【成功の目安】'+t));};
@@ -194,7 +191,6 @@
   function renderS3(){
     $('start-prompt').value=prompt();if(window.__fitPrompt)window.__fitPrompt();
     var out=OUT[state.make];
-    if(state.make==='edit'&&state.ai==='app')out='アプリで出るのは編集の段取り表までです。表を見ながら CapCut などで並べてください。書き出しまで自動で進むのは Claude Code と Codex です。';
     $('start-s3-out').textContent=out;
     $('start-format-wrap').hidden=!(state.make==='reel'||state.make==='edit');
     $('start-folder-wrap').hidden=!(state.make==='edit'&&state.ai!=='app');
@@ -208,27 +204,23 @@
     var isApp=state.ai==='app';
     $('start-edit-card').hidden=state.make!=='edit';
     $('start-edit-agent').hidden=isApp;
-    $('start-edit-app').hidden=!(state.make==='edit'&&isApp);
-    $('start-make-label').hidden=isApp;$('start-make').hidden=isApp;
-    var fx=$('start-make-fixed');fx.hidden=!isApp;fx.textContent='作りたいもの：'+MAKE_NAME[state.make]+'（手順2で選んだもの。変えるときは手順2へ）';
-    $('start-s2-editnote').hidden=!(isApp&&state.make==='edit');
+    $('start-make-edit').hidden=isApp;
     $('start-s3-phone').hidden=!isApp;
     $('start-s3-status').textContent='';renderFinish();syncOS();
   }
   function setPressed(groupId,attr,val){
     $(groupId).querySelectorAll('['+attr+']').forEach(function(b){b.setAttribute('aria-pressed',b.getAttribute(attr)===val?'true':'false');});
   }
-  function setMake(){save();setPressed('start-make','data-make',state.make);setPressed('start-make2','data-make',state.make);if(state.ai==='app')renderS2();renderS3();}
-  $('start-ai').addEventListener('click',function(e){var b=e.target.closest('[data-ai]');if(!b)return;var changed=state.ai!==b.getAttribute('data-ai');state.ai=b.getAttribute('data-ai');if(changed)document.dispatchEvent(new Event('insta-ai-selection-change'));setPressed('start-ai','data-ai',state.ai);save();renderS2();renderS3();});
+  function setMake(){save();setPressed('start-make','data-make',state.make);if(state.ai==='app')renderS2();renderS3();}
+  $('start-ai').addEventListener('click',function(e){var b=e.target.closest('[data-ai]');if(!b)return;var changed=state.ai!==b.getAttribute('data-ai');state.ai=b.getAttribute('data-ai');if(state.ai==='app'&&state.make==='edit'){state.make='reel';setPressed('start-make','data-make',state.make);}if(changed)document.dispatchEvent(new Event('insta-ai-selection-change'));setPressed('start-ai','data-ai',state.ai);save();renderS2();renderS3();});
   $('start-make').addEventListener('click',function(e){var b=e.target.closest('[data-make]');if(!b)return;var changed=state.make!==b.getAttribute('data-make');state.make=b.getAttribute('data-make');if(changed)document.dispatchEvent(new Event('insta-ai-selection-change'));setMake();});
-  $('start-make2').addEventListener('click',function(e){var b=e.target.closest('[data-make]');if(!b)return;var changed=state.make!==b.getAttribute('data-make');state.make=b.getAttribute('data-make');if(changed)document.dispatchEvent(new Event('insta-ai-selection-change'));setMake();});
   ['start-genre','start-reader','start-trouble','start-name','start-today','start-format','start-folder','start-tip','start-experience','start-face','start-voice','start-hands'].forEach(function(id){$(id).addEventListener('input',function(){save();renderS3();renderAnswers();});$(id).addEventListener('change',function(){save();renderS3();});});
   $('start-format').addEventListener('change',function(){if(state.ai==='app')renderS2();document.dispatchEvent(new Event('insta-ai-selection-change'));});
   bindCopy($('start-copy-prompt'),function(){return $('start-prompt').value;},$('start-s3-status'),function(){$('start-prompt').focus();$('start-prompt').select();});
 
   function renderFinish(){
     var h=$('start-finish-content');if(!h)return;h.replaceChildren();
-    var tasks={reel:['【要確認】・数字・体験を自分の事実に直す','声に出して読み、撮る映像を決める','撮影後、手順2（Claude Code・Codex では手順3）で動画編集を選ぶ'],profile:['未提供の実績や特典が入っていないか確かめる','表示名と紹介文を1案選び、（ ）を埋める','Instagramのプロフィールへ貼り、表示を確認する'],feed:['各ページの原稿の事実を確かめる','原稿を画像制作ツールで1枚ずつ配置する','スマホで文字を読み、順番を確認して保存する'],story:['自分に起きた出来事と合うか確かめる','原稿を写真・動画に載せる','文字の読める時間を確認して投稿する'],edit:state.ai==='app'?['編集アプリへ素材を読み込み、段取り表の順に並べる','声・字幕を合わせて動画を書き出す','音声、字幕、映像、末尾を全編再生して確認する']:['編集指示書の素材名・字幕・順番を確かめる','表でOKなら書き出しを頼み、完了の返事を待つ','動画を開き、音声・字幕・映像・末尾を全編再生する']};
+    var tasks={reel:['【要確認】・数字・体験を自分の事実に直す','声に出して読み、撮る映像を決める','撮影後、パソコンの Claude Code・Codex で手順1の「動画編集」を選ぶ'],profile:['未提供の実績や特典が入っていないか確かめる','表示名と紹介文を1案選び、（ ）を埋める','Instagramのプロフィールへ貼り、表示を確認する'],feed:['各ページの原稿の事実を確かめる','原稿を画像制作ツールで1枚ずつ配置する','スマホで文字を読み、順番を確認して保存する'],story:['自分に起きた出来事と合うか確かめる','原稿を写真・動画に載せる','文字の読める時間を確認して投稿する'],edit:state.ai==='app'?['編集アプリへ素材を読み込み、段取り表の順に並べる','声・字幕を合わせて動画を書き出す','音声、字幕、映像、末尾を全編再生して確認する']:['編集指示書の素材名・字幕・順番を確かめる','表でOKなら書き出しを頼み、完了の返事を待つ','動画を開き、音声・字幕・映像・末尾を全編再生する']};
     var list=el('ol','start-finish-list');tasks[state.make].forEach(function(t){list.appendChild(el('li',null,t));});h.appendChild(list);
     if(state.make==='edit'&&state.ai!=='app'){
       h.appendChild(el('p','start-note',state.os==='win'?'完成ファイルの標準の場所は ~/insta-ai/出力/out.mp4（Windows では %USERPROFILE%\\insta-ai\\出力\\out.mp4）です。エクスプローラーのアドレスバーに %USERPROFILE%\\insta-ai\\出力 を貼ってEnter。out.mp4をダブルクリックします。別の保存先を指定したときは、AIが返した場所を開きます。':'完成ファイルの標準の場所は ~/insta-ai/出力/out.mp4 です。Finderでcommand＋shift＋Gを押し、~/insta-ai/出力 を貼ってEnter。out.mp4をダブルクリックします。別の保存先を指定したときは、AIが返した場所を開きます。'));
@@ -269,28 +261,19 @@
   copyRow($('start-edit-next'),'表を見てよければ　表でOKです。書き出してください。','表でOKです。書き出してください。',true);
   copyRow($('start-edit-next'),'素材が足りないと言われたら　今ある素材で成立する短い構成を提案して。使い回す場合はその箇所を示し、修正した表を確認するまで書き出さないで。','今ある素材で成立する短い構成を提案して。使い回す場合はその箇所を示し、修正した表を確認するまで書き出さないで。',true);
   copyRow($('start-edit-next'),'表が違ったら　○行目だけ、字幕を短くして。','○行目だけ、字幕を短くして。',true);
-  /* 編集の指示文（howto.json） */
-  var howto=null;
-  function loadHowto(){
-    if(howto)return Promise.resolve(howto);
-    return fetch('assets/reels/howto.json').then(function(r){if(!r.ok)throw Error('x');return r.json();}).then(function(d){howto={};(d.items||[]).forEach(function(x){howto[x.format]=x;});return howto;});
-  }
+  /* 編集の指示文：形式ごとの参照資料（references/edit-○○.md）を読ませる。特定の作例は使わない。 */
   var agentSt=$('start-agent-status');
   $('start-copy-agent').addEventListener('click',function(){
-    var f=$('start-format').value;
-    if(!f){var t='インスタAIの手順書で、素材の一覧を確認し、撮れている映像と声から合う形式を2案に絞ってください。素材の場所は '+($('start-folder').value.trim()||'未指定なので最初に聞いてください')+' です。私が形式を選んだら、その形式の参照資料を読んで編集指示書の表まで出し、OKするまで書き出さないでください。';copyText(t).then(function(ok){agentSt.textContent=ok?'形式を相談する指示をコピーしました。同じAIのチャットへ送り、案を選んでください。決まった形式を上の欄でも選び直せます。':'下の全文を選んでコピーしてください。';$('start-agent-manual').value=t;$('start-agent-manual').hidden=ok;});return;}
-    var btn=$('start-copy-agent');
-    loadHowto().then(function(h){
-      var p=h[f]&&h[f].agent_prompt;
-      if(!p){agentSt.textContent='この形式の指示文を読み込めませんでした。';return;}
-      if(f!==$('start-format').value){agentSt.textContent='形式が変わりました。もう一度コピーしてください。';return;}return copyText(p).then(function(ok){$('start-agent-manual').value=p;$('start-agent-manual').hidden=ok;agentSt.textContent=ok?'コピーしました（'+FMT[f]+'）。AIのチャットに貼って、そのまま送信してください。':'コピーできませんでした。下の全文を選んでコピーしてください。';});
-    }).catch(function(){agentSt.textContent='読み込めませんでした。ページを開き直してください。';});
+    var f=$('start-format').value, fo=$('start-folder').value.trim()||'未指定なので最初に聞いてください';
+    var t=f?'インスタAIの手順書（insta-ai-create）の references/edit-common.md と references/edit-'+f+'.md を読んで、'+FMT[f]+'形式で動画を編集してください。素材の場所は '+fo+' です。まず素材の一覧と、時間・声・映像・差し込み・字幕の編集指示書の表だけを見せて、私がOKと言うまで書き出さないでください。完成動画は ~/insta-ai/出力/out.mp4 に書き出し、最後にその場所を書いてください。'
+      :'インスタAIの手順書で、素材の一覧を確認し、撮れている映像と声から合う形式を2案に絞ってください。素材の場所は '+fo+' です。私が形式を選んだら、その形式の参照資料を読んで編集指示書の表まで出し、OKするまで書き出さないでください。';
+    copyText(t).then(function(ok){$('start-agent-manual').value=t;$('start-agent-manual').hidden=ok;agentSt.textContent=ok?'コピーしました'+(f?'（'+FMT[f]+'）':'')+'。AIのチャットに貼って、そのまま送信してください。':'コピーできませんでした。下の全文を選んでコピーしてください。';});
   });
-  restore();setPressed('start-ai','data-ai',state.ai);setPressed('start-make','data-make',state.make);setPressed('start-make2','data-make',state.make);
+  restore();setPressed('start-ai','data-ai',state.ai);setPressed('start-make','data-make',state.make);
   renderS2();renderS3();renderAnswers();
 })();
 /* 入口の振り分け：ヒーローのボタンで手順1のAIを選んでから「はじめる」へ進む */
-(function(){document.querySelectorAll('.route-btn[data-route]').forEach(function(a){a.addEventListener('click',function(){var b=document.querySelector('#start-ai [data-ai="'+a.getAttribute('data-route')+'"]');if(b)b.click();});});})();
+(function(){document.querySelectorAll('.route-btn[data-route],.hx-kinds [data-route]').forEach(function(a){a.addEventListener('click',function(){var b=document.querySelector('#start-ai [data-ai="'+a.getAttribute('data-route')+'"]');if(b)b.click();});});})();
 /* 自分の動画の型：コピーボタン */
 (function(){document.querySelectorAll('.ms-btn[data-copy]').forEach(function(b){b.addEventListener('click',function(){var t=document.getElementById(b.getAttribute('data-copy'));if(!t)return;var st=b.parentNode.querySelector('.ms-status');var done=function(ok){if(st)st.textContent=ok?'コピーしました。':'コピーできませんでした。上の文を長押し（選択）してコピーしてください。';};var fb=function(){try{t.focus();t.select();return document.execCommand('copy');}catch(e){return false;}};if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(function(){done(true);},function(){done(fb());});}else done(fb());});});})();
 /* 進み具合は利用者の確認で記録。コピー失敗やダウンロードを完了にしない。 */
