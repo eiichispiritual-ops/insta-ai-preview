@@ -35,7 +35,7 @@ description: インスタAI。Instagramのコンセプト整理、プロフィ�
 | リール | 下の形式の参照 | 台本と、話す1文に対応する素材 |
 | 動画編集 | [編集の共通](references/edit-common.md) ＋ 形式別の `references/edit-*.md` | どの場面で何を出し、いつ消すかの判断メモ |
 
-リールの相談では、最初に [形式の読み分け](references/format-taxonomy.md) を読む。別ジャンルへ転用するときは [題材の置き換え](references/genre-adaptation.md) も読む。題材がビジネス・スピリチュアル・AI活用・店舗や暮らしに近いときは、[ジャンル別の書き方の大枠](references/genre-biji.md)（[スピ](references/genre-spi.md)・[AI](references/genre-ai.md)・[店舗暮らし](references/genre-shop-life.md)）から1本だけ読む。その後、必要な形式の参照だけ読む。形式は排他的ではない。主となる構成を1つ決め、声の入れ方やランキングなどを併用できる。参照元の形式欄と本文が違う場合は、本文の進み方を確認する。
+リールの相談では、最初に [形式の読み分け](references/format-taxonomy.md) を読む。別ジャンルへ転用するときは [題材の置き換え](references/genre-adaptation.md) も読む。題材がビジネス（採用・求人を含む）・スピリチュアル・AI活用・店舗や暮らしに近いときは、[ジャンル別の書き方の大枠](references/genre-biji.md)（[スピ](references/genre-spi.md)・[AI](references/genre-ai.md)・[店舗暮らし](references/genre-shop-life.md)）から1本だけ読む。その後、必要な形式の参照だけ読む。形式は排他的ではない。主となる構成を1つ決め、声の入れ方やランキングなどを併用できる。参照元の形式欄と本文が違う場合は、本文の進み方を確認する。
 
 **動画編集の相談では、台本を作らない。** 撮り終えた素材を前提に、どの場面で何を出し、いつ消すかを決める。まず [編集の共通](references/edit-common.md) を読み、選ばれた形式の `references/edit-*.md` を読む（例：抽象マーケは [edit-abstract.md](references/edit-abstract.md)）。台本用の参照（voiceover.md 等）は、その形式の構成を確認するためだけに使い、台本の書き方を返さない。編集ソフトのボタン操作は扱わない。使うアプリが書かれていれば、重ね置きや倍速ができるかだけ確認する。「今の編集を直す」相談では、各 `edit-*.md` の「確認」節を使い、直す順に挙げる。
 
